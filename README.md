@@ -72,7 +72,7 @@ everything.
 
 ## Procedure
 
-1. Wire J-Link to [MR33 JTAG header](https://openwrt.org/toh/meraki/mr33#jtag), power the board.
+1. Wire J-Link to [MR33 JTAG header](https://openwrt.org/toh/meraki/mr33#jtag)(+SRST, pin 10), power the board.
 2. Start OpenOCD from the root of this project:
    ```
    openocd -f interface/jlink.cfg -f IPQ4029.cfg

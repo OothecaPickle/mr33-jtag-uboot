@@ -9,7 +9,7 @@ Its `tftpsrv` command then lets a PC upload an OpenWrt initramfs image.
 | Item | Value |
 |---|---|
 | OpenOCD | latest from [GitHub master](https://github.com/openocd-org/openocd) |
-| Adapter | SEGGER J-Link |
+| Adapter | DAPLink/CMSIS-DAP probe (such as [this one](https://www.aliexpress.us/item/3256805117494436.html), ~$5) or SEGGER J-Link |
 | Target | Qualcomm IPQ4029, 4x Cortex-A7, `IPQ4029.cfg` |
 | JTAG chain | dummy0 (0x6e8011dc, IR5), dummy1 (0xb74008ee, IR5), **cpu DAP (0x5ba00477, IR4)**, auto0 (0x000016dd, IR5), auto1 (0x0003d0e1, IR11) |
 | Debug bases | cpu0..3 at 0x80040000 / 42000 / 44000 / 46000; CTIs 0x80010000... |
@@ -46,6 +46,7 @@ Its `tftpsrv` command then lets a PC upload an OpenWrt initramfs image.
 > not 100% polished/reliable yet. Expect it to succeed roughly 1-2 out
 > of 3 attempts; if the hijack or TFTP boot doesn't take,
 > power-cycle the board and retry from step 1.
+> (performing the procedure using SWD instead of JTAG seems to be more reliable)
 
 ## What the hijack script actually does
 
@@ -70,18 +71,34 @@ instead of Meraki's - no flash was touched, nothing was reprogrammed,
 it's all living in RAM. That's also why a plain power cycle undoes
 everything.
 
-## Procedure
+## Procedure (choose SWD or JTAG)
 
-1. Wire J-Link to [MR33 JTAG header](https://openwrt.org/toh/meraki/mr33#jtag)(+SRST, pin 10), power the board.
+### SWD
+Only two wires need to be soldered, SWDIO & SWCLK  
+Presoldered UART header exposes VCC and GND pins  
+WeAct DAPLink has no VTref pin, do not connect VCC
+
+1. Wire DAPLink to [MR33 JTAG/SWD header](https://openwrt.org/toh/meraki/mr33#jtag) (SWDIO to TMS, SWCLK to TCK), power the board.
 2. Start OpenOCD from the root of this project:
    ```
-   openocd -f interface/jlink.cfg -f IPQ4029.cfg
+   openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f IPQ4029.cfg
    ```
+
+### JTAG
+
+1. Wire J-Link to [MR33 JTAG header](https://openwrt.org/toh/meraki/mr33#jtag) (+SRST, pin 10), power the board.
+2. Start OpenOCD from the root of this project:
+   ```
+   openocd -f interface/jlink.cfg -c "transport select jtag" -f IPQ4029.cfg
+   ```
+
+### Upload OpenWrt via TFTP
+
 3. In another terminal: `telnet localhost 4444`, then run
-   `script hijack-uboot.tcl`. It resets the chip and
-   drops our custom U-Boot into RAM instead of the stock one (see
-   "What the hijack script actually does" above for the details).
-   **NOTE**: This may take a few tries!
+   `script hijack-uboot.tcl`.  
+   It resets the chip and drops our custom U-Boot into RAM instead of the stock one (see
+   "What the hijack script actually does" above for the details).  
+   **NOTE**: This usually works on the first try using SWD, but may take a few tries using JTAG.
 4. The RAM-loaded U-Boot starts its TFTP server automatically (no
    serial console or typing needed - and typing is dangerous).
 5. On the PC (192.168.1.10):

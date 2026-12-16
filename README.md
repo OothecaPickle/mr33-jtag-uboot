@@ -213,6 +213,9 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - Secure boot on the SoC is not bypassed; the jailbreak lies in
   running an unsigned U-Boot from RAM via JTAG after the boot
   ROM/SBL1 stage.
+- [Purchase Tag-Connect TC2050-IDC from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-IDC/2605366)
+- [Purchase Tag-Connect TC2050-ARM2010 from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-ARM2010/3528170)
+- [Purchase Segger J-Link 10-Pin Needle Adapter (P/N 8.06.04) from DigiKey](https://www.digikey.com/en/products/detail/segger-microcontroller-systems/8-06-04/7063164)
 
 ## References / attribution
 
@@ -225,6 +228,3 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - `u-boot.bin` originates from the Google Drive share
   [1jJa8LzYnY830v3nBZdOgAk0YQK6OdbSS](https://drive.google.com/drive/folders/1jJa8LzYnY830v3nBZdOgAk0YQK6OdbSS)
   and can be extracted from `mr33-uboot.bin` with `7zip`, or via `tail -c+65 < mr33-uboot.bin | gunzip > u-boot.bin`
-- [Purchase Tag-Connect TC2050-IDC from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-IDC/2605366)
-- [Purchase Tag-Connect TC2050-ARM2010 from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-ARM2010/3528170)
-- [Purchase Segger J-Link 10-Pin Needle Adapter (P/N 8.06.04) from DigiKey](https://www.digikey.com/en/products/detail/segger-microcontroller-systems/8-06-04/7063164)

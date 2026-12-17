@@ -1,6 +1,6 @@
-# Meraki MR33 (IPQ4029): JTAG-loaded U-Boot -> TFTP flash of OpenWrt
+# Meraki MR33 (IPQ4029): JTAG/SWD-loaded U-Boot -> TFTP flash of OpenWrt
 
-Boots a modified U-Boot into RAM over JTAG on a Meraki MR33.
+Boots a modified U-Boot into RAM over JTAG/SWD on a Meraki MR33.
 
 Its `tftpsrv` command then lets a PC upload an OpenWrt initramfs image.
 

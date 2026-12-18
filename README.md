@@ -86,7 +86,7 @@ WeAct DAPLink has no VTref pin, do not connect VCC
 
 ### JTAG
 
-1. Wire J-Link to [MR33 JTAG header](https://openwrt.org/toh/meraki/mr33#jtag) (+SRST, pin 10), power the board.
+1. Wire J-Link to [MR33 JTAG header](https://openwrt.org/toh/meraki/mr33#jtag) (do not connect SRST, pin 10), power the board.
 2. Start OpenOCD from the root of this project:
    ```
    openocd -f interface/jlink.cfg -c "transport select jtag" -f IPQ4029.cfg

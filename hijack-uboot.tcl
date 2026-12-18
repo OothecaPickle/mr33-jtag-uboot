@@ -25,16 +25,9 @@ sleep 50
 # Probe cpu0 again now that the DAP is powered, to refresh OpenOCD's view of it.
 IPQ4029.cpu0 arp_examine
 
-if { [using_jtag] } {
-   # Pulse the system reset line (SRST) to put the SoC boot ROM/SBL back into a
-   # known early state, then release it and give the chip time to come back up.
-   adapter assert srst
-   sleep 150
-   adapter deassert srst
-} elseif { [using_swd] } {
-   # Initialize core debug (reset)
-   cortex_a dbginit
-}
+
+# Initialize core debug (reset)
+cortex_a dbginit
 sleep 500
 
 # Re-power the DAP and re-examine cpu0 after the reset, since the reset can

@@ -25,7 +25,6 @@ sleep 50
 # Probe cpu0 again now that the DAP is powered, to refresh OpenOCD's view of it.
 IPQ4029.cpu0 arp_examine
 
-
 # Initialize core debug (reset)
 cortex_a dbginit
 sleep 500
@@ -54,7 +53,7 @@ resume
 
 # Notes / things that were tried but are not currently needed:
 #
-## Step 3: CRITICAL - Clear and invalidate caches to force CPU to fetch the new code
+# Clear and invalidate caches to force CPU to fetch the new code
 #IPQ4029.cpu0 cache l1 d flush_all
 #IPQ4029.cpu0 cache l1 i inval_all
 #IPQ4029.cpu0 cache l2x flush_all

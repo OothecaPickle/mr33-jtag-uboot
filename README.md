@@ -21,16 +21,14 @@ Its `tftpsrv` command then lets a PC upload an OpenWrt initramfs image.
 
 ## Requirements
 
-- A J-Link (or another OpenOCD-compatible debug probe, e.g. a
-  cheaper CMSIS-DAP or FTDI-based adapter - just swap `jlink.cfg` for
-  the matching interface config). The reset/power-up delays in
-  `hijack-uboot.tcl` were tuned for a J-Link; a different probe
-  may need shorter or longer wait times to get a reliable hijack.
-- Wires to the MR33's JTAG pads, or a Tag-Connect TC2050 cable with
-  a TC2050-ARM2010 adapter (pinout:
-  https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/2021/02/TC2050-ARM2010-2021.pdf)
+- A J-Link or other OpenOCD-compatible debug probe,
+  e.g. a cheaper CMSIS-DAP or FTDI-based adapter.  
+  The reset/power-up delays in `hijack-uboot.tcl` were tuned for a J-Link;
+  a different probe may need shorter or longer wait times to get a reliable hijack.
+- Wires to the MR33's debug connector pads, or a Tag-Connect TC2050-IDC cable with
+  a TC2050-ARM2010 adapter ([pinout](https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/2021/02/TC2050-ARM2010-2021.pdf))
   for a solderless connection. The adapter itself can be swapped for
-  plain Dupont jumper wires if you don't have one.
+  plain DuPont jumper wires if you don't have one.
 
 > **WARNING - do not type on the serial console.**
 > The RAM-loaded U-Boot is booby-trapped: any keypress on the UART
@@ -42,19 +40,19 @@ Its `tftpsrv` command then lets a PC upload an OpenWrt initramfs image.
 > This process has been tested with both the 2012 and 2017 U-Boot versions. Use at your own risk!
 
 > **Reliability:**
-> hijacking the bootloader before it loads Linux (and replacing it) is
+> Hijacking the bootloader before it loads Linux (and replacing it) is
 > not 100% polished/reliable yet. Expect it to succeed roughly 1-2 out
-> of 3 attempts; if the hijack or TFTP boot doesn't take,
-> power-cycle the board and retry from step 1.
-> (performing the procedure using SWD instead of JTAG seems to be more reliable)
+> of 3 attempts. If the hijack or TFTP boot doesn't take,
+> power-cycle the board and retry from step 1.  
+> <sub>(hijack works very reliably for me since [change to reset method](https://github.com/OothecaPickle/mr33-jtag-uboot/commit/933bb6dc0f01a15386047311640b4b2c2b45d4ea))</sub>
 
 ## What the hijack script actually does
 
-In plain terms: once OpenOCD is attached over JTAG, we tell it to stop
+In plain terms: once OpenOCD is attached over JTAG/SWD, we tell it to stop
 auto-polling the chip so we're fully in control.
 
-We power up the debug port on cpu0 and re-probe it, then pulse the
-reset line and wait a bit for the SoC to come back up from its very
+We power up the debug port on cpu0 and re-probe it, then reset
+and wait a bit for the SoC to come back up from its very
 first boot stage.
 
 We power up the debug port again (reset tends to knock it back down)
@@ -66,27 +64,32 @@ Linux yet, so we halt it right there, shove our own
 point the CPU's program counter at the start of that image, and let 
 it run - hijacking the boot before the factory U-Boot gets to Linux.
 
-From the chip's point of view it just "woke up" running our U-Boot
+From the chip's point of view, it just "woke up" running our U-Boot
 instead of Meraki's - no flash was touched, nothing was reprogrammed,
 it's all living in RAM. That's also why a plain power cycle undoes
 everything.
 
 ## Procedure (choose SWD or JTAG)
 
-### SWD
-Only two wires need to be soldered, SWDIO & SWCLK  
-Presoldered UART header exposes VCC and GND pins  
-WeAct DAPLink has no VTref pin, do not connect VCC
+### SWD (example w/DAPLink)
 
-1. Wire DAPLink to [MR33 JTAG/SWD header](https://openwrt.org/toh/meraki/mr33#jtag) (SWDIO to TMS, SWCLK to TCK), power the board.
+Connections only need to be made to two pins on the debug connector: SWDIO, SWCLK  
+Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)  
+WeAct Mini Debugger DAPLink has no VTref pin, do not connect VCC  
+
+1. Wire DAPLink to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag) (SWDIO to TMS, SWCLK to TCK), power the board.
 2. Start OpenOCD from the root of this project:
    ```
    openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f IPQ4029.cfg
    ```
 
-### JTAG
+### JTAG (example w/J-Link)
 
-1. Wire J-Link to [MR33 JTAG header](https://openwrt.org/toh/meraki/mr33#jtag) (do not connect SRST, pin 10), power the board.
+Connections need to be made to four pins on the debug connector: TDI, TDO, TMS, TCK  
+Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)  
+Connect VCC to J-Link VTref  
+
+1. Wire J-Link to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag), power the board.
 2. Start OpenOCD from the root of this project:
    ```
    openocd -f interface/jlink.cfg -c "transport select jtag" -f IPQ4029.cfg
@@ -98,7 +101,7 @@ WeAct DAPLink has no VTref pin, do not connect VCC
    `script hijack-uboot.tcl`.  
    It resets the chip and drops our custom U-Boot into RAM instead of the stock one (see
    "What the hijack script actually does" above for the details).  
-   **NOTE**: This usually works on the first try using SWD, but may take a few tries using JTAG.
+   **NOTE**: This may take a few tries.
 4. The RAM-loaded U-Boot starts its TFTP server automatically (no
    serial console or typing needed - and typing is dangerous).
 5. On the PC (192.168.1.10):
@@ -201,12 +204,11 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 
 ## Files
 
-- `IPQ4029.cfg` - current target config (all 4 cores, SMP
-  line commented out).
-- `hijack-uboot.tcl` - the working command sequence (SRST +
-  DAP power-up + load + run).
+- `IPQ4029.cfg` - current target config (all 4 cores, SMP line commented out).
+- `hijack-uboot.tcl` - the working command sequence (DAP power-up + load + run).
+- `scan.cfg` - JTAG chain scan, SWD DPIDR
+- `romtable.txt` - MEM-AP ROM table
 - `u-boot.bin` - the RAM-loaded U-Boot
-- `scan.cfg` - chain scan
 
 ## Notes
 
@@ -216,6 +218,10 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - [Purchase Tag-Connect TC2050-IDC from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-IDC/2605366)
 - [Purchase Tag-Connect TC2050-ARM2010 from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-ARM2010/3528170)
 - [Purchase Segger J-Link 10-Pin Needle Adapter (P/N 8.06.04) from DigiKey](https://www.digikey.com/en/products/detail/segger-microcontroller-systems/8-06-04/7063164)
+- I've been unable to get JTAG to work properly with CMSIS-DAP probes, though SWD works.  
+  CMSIS-DAP JTAG probes attempted: nanoDAP (with clone and real STM32, in HID and bulk modes) and  
+  Microchip MPLAB Snap (firmware switched using pycmsisdapswitcher)  
+  I've also been unable to get JTAG to work with an Altera USB Blaster clone (which uses a CH552G).
 
 ## References / attribution
 

@@ -87,7 +87,7 @@ WeAct Mini Debugger DAPLink has no VTref pin, do not connect VCC
 
 Connections need to be made to four pins on the debug connector: TDI, TDO, TMS, TCK  
 Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)  
-~~Connect VCC to J-Link VTref~~ VTref (pin 1) is actually VCC on my J-Link clone; do not connect  
+~~Connect VCC to J-Link VTref~~ VTref (pin 1) is actually VCC on my J-Link clone;  in this case, do not connect  
 
 1. Wire J-Link to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag), power the board.
 2. Start OpenOCD from the root of this project:
@@ -207,7 +207,7 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - `IPQ4029.cfg` - current target config (all 4 cores, SMP line commented out).
 - `hijack-uboot.tcl` - the working command sequence (DAP power-up + load + run).
 - `scan.cfg` - JTAG chain scan, SWD DPIDR
-- `romtable.txt` - MEM-AP ROM table
+- `dapinfo.txt` - Access Port info, ABP-AP/MEM-AP ROM table
 - `u-boot.bin` - the RAM-loaded U-Boot
 
 ## Notes

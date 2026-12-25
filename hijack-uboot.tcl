@@ -10,8 +10,8 @@ targets IPQ4029.cpu0
 # Power up the Debug Access Port (CSYSPWRUPREQ/CDBGPWRUPREQ bits) so the DAP
 # is actually usable; without this, register/memory access can fail or stick.
 if { [using_jtag] } {
-   # CSYSPWRUPREQ CDBGPWRUPREQ STICKYERR STICKYCMP STICKYORUN
-   IPQ4029.dap dpreg 0x4 0x50000032
+   # CSYSPWRUPREQ CDBGPWRUPREQ CDBGRSTREQ STICKYERR STICKYCMP STICKYORUN
+   IPQ4029.dap dpreg 0x4 0x54000032
 } elseif { [using_swd] } {
    # ORUNERRCLR WDERRCLR STKERRCLR STKCMPCLR
    # https://support.arm.com/documentation/ihi0031/a/Debug-Port-Registers/Debug-Port--DP--register-descriptions/The-AP-Abort-Register--ABORT?lang=en
@@ -33,7 +33,7 @@ sleep 500
 # drop debug power again. The extra sleep lets early boot code run its course
 # before we interrupt it.
 if { [using_jtag] } {
-   IPQ4029.dap dpreg 0x4 0x50000032
+   IPQ4029.dap dpreg 0x4 0x54000032
 } elseif { [using_swd] } {
    IPQ4029.dap dpreg 0x0 0x1e
    IPQ4029.dap dpreg 0x4 0x50000000

@@ -71,7 +71,7 @@ everything.
 
 ## Procedure (choose SWD or JTAG)
 
-### SWD (example w/DAPLink)
+### SWD (example w/CMSIS-DAP Probe)
 
 Connections only need to be made to two pins on the debug connector: SWDIO, SWCLK  
 Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)  
@@ -83,7 +83,7 @@ WeAct Mini Debugger DAPLink has no VTref pin, do not connect VCC
    openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f IPQ4029.cfg
    ```
 
-### JTAG (example w/J-Link)
+### JTAG (only tested working w/J-Link)
 
 Connections need to be made to four pins on the debug connector: TDI, TDO, TMS, TCK  
 Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)  
@@ -217,11 +217,15 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
   ROM/SBL1 stage.
 - [Purchase Tag-Connect TC2050-IDC from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-IDC/2605366)
 - [Purchase Tag-Connect TC2050-ARM2010 from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-ARM2010/3528170)
+- [Purchase TC2050-IDC & TC2050-ARM2010 from AliExpress](https://www.aliexpress.com/item/3256813162399602.html)
 - [Purchase Segger J-Link 10-Pin Needle Adapter (P/N 8.06.04) from DigiKey](https://www.digikey.com/en/products/detail/segger-microcontroller-systems/8-06-04/7063164)
-- I've been unable to get JTAG to work properly with CMSIS-DAP probes, though SWD works.  
-  CMSIS-DAP JTAG probes attempted: nanoDAP (with clone and real STM32, in HID and bulk modes) and  
-  Microchip MPLAB Snap (firmware switched using pycmsisdapswitcher)  
-  I've also been unable to get JTAG to work with an Altera USB Blaster clone (which uses a CH552G).
+- Loading an image to RAM via JTAG has only worked properly for me with a J-Link (clone).   
+  CMSIS-DAP probes (and J-Link) work fine using SWD.  
+  Probes attempted with JTAG (did not work in my testing):  
+  [nanoDAP](https://github.com/wuxx/nanoDAP) (with clone and real STM32, in HID and bulk modes)  
+  [Microchip MPLAB Snap](https://www.mouser.com/en/ProductDetail/579-PG164100) (firmware switched using pycmsisdapswitcher)  
+  [Altera USB Blaster clone (CH552G-based)](https://www.aliexpress.us/item/3256802066434183.html)
+- Be mindful of wire length & signal integrity in physical connection to MR33
 
 ## References / attribution
 

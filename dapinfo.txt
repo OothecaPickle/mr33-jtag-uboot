@@ -1,3 +1,9 @@
+> dap info 0
+AP # 0x0
+		AP ID register 0x14770004
+		Type is MEM-AP AXI3 or AXI4
+MEM-AP BASE 0x00000002
+		No ROM table present
 > dap info
 AP # 0x1
 		AP ID register 0x44770002
@@ -257,3 +263,7 @@ MEM-AP BASE 0x80000000
 		Type is 0x12, Trace Link, Funnel, router
 	ROMTABLE[0x8c] = 0x00000000
 		End of ROM table
+> dap info 2
+AP # 0x2
+		AP ID register 0x24760010
+		Type is JTAG-AP

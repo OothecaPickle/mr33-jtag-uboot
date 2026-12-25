@@ -83,7 +83,7 @@ WeAct Mini Debugger DAPLink has no VTref pin, do not connect VCC
    openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f IPQ4029.cfg
    ```
 
-### JTAG (only tested working w/J-Link)
+### JTAG (example w/J-Link)
 
 Connections need to be made to four pins on the debug connector: TDI, TDO, TMS, TCK  
 Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)  
@@ -219,13 +219,16 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - [Purchase Tag-Connect TC2050-ARM2010 from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-ARM2010/3528170)
 - [Purchase TC2050-IDC & TC2050-ARM2010 from AliExpress](https://www.aliexpress.com/item/3256813162399602.html)
 - [Purchase Segger J-Link 10-Pin Needle Adapter (P/N 8.06.04) from DigiKey](https://www.digikey.com/en/products/detail/segger-microcontroller-systems/8-06-04/7063164)
-- Loading an image to RAM via JTAG has only worked properly for me with a J-Link (clone).   
-  CMSIS-DAP probes (and J-Link) work fine using SWD.  
+- Loading an image to RAM via JTAG worked properly for me with a J-Link (clone).  
+  JTAG also works very reliably with an [FT232H](https://www.aliexpress.com/item/2251832637633594.html) (switch I2C to off on this particular board).  
+  JTAG works unreliably with [CH347T](https://www.aliexpress.us/item/3256812771099841.html) (v5.44).  
+  CMSIS-DAP probes, J-Link, and CH347 work fine using SWD.  
   Probes attempted with JTAG (did not work in my testing):  
   [nanoDAP](https://github.com/wuxx/nanoDAP) (with clone and real STM32, in HID and bulk modes)  
   [Microchip MPLAB Snap](https://www.mouser.com/en/ProductDetail/579-PG164100) (firmware switched using pycmsisdapswitcher)  
   [Altera USB Blaster clone (CH552G-based)](https://www.aliexpress.us/item/3256802066434183.html)
-- Be mindful of wire length & signal integrity in physical connection to MR33
+- Be mindful of wire length & signal integrity in physical connection to MR33.
+- Tag-Connect TC2050-ARM2010 adapter did not work with my J-Link (clone); I used jumper wires to connect from TC2050-IDC
 
 ## References / attribution
 

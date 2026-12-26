@@ -207,6 +207,7 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - `IPQ4029.cfg` - current target config (all 4 cores, SMP line commented out).
 - `hijack-uboot.tcl` - the working command sequence (DAP power-up + load + run).
 - `scan.cfg` - JTAG chain scan, SWD DPIDR
+- `ft232h.cfg` - FT232H interface config
 - `dapinfo.txt` - Access Port info, ABP-AP/MEM-AP ROM table
 - `u-boot.bin` - the RAM-loaded U-Boot
 
@@ -222,7 +223,7 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - Loading an image to RAM via JTAG worked properly for me with a J-Link (clone).  
   JTAG also works very reliably with an [FT232H](https://www.aliexpress.com/item/2251832637633594.html) (switch I2C to off on this particular board).  
   JTAG works unreliably with [CH347T](https://www.aliexpress.us/item/3256812771099841.html) (v5.44).  
-  CMSIS-DAP probes, J-Link, and CH347 work fine using SWD.  
+  CMSIS-DAP probes, J-Link, CH347, and FT232H work using SWD.  
   Probes attempted with JTAG (did not work in my testing):  
   [nanoDAP](https://github.com/wuxx/nanoDAP) (with clone and real STM32, in HID and bulk modes)  
   [Microchip MPLAB Snap](https://www.mouser.com/en/ProductDetail/579-PG164100) (firmware switched using pycmsisdapswitcher)  

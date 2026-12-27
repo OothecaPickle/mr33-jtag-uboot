@@ -76,7 +76,7 @@ Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VC
 WeAct Mini Debugger DAPLink has no VTref pin, do not connect VCC  
 
 1. Wire DAPLink to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag) (SWDIO to TMS, SWCLK to TCK), power the board.
-2. Start OpenOCD from the root of this project:
+2. Quickly start OpenOCD from the root of this project:
    ```
    openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f IPQ4029.cfg
    ```
@@ -88,14 +88,14 @@ Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VC
 ~~Connect VCC to J-Link VTref~~ VTref (pin 1) is actually VCC on my J-Link clone;  in this case, do not connect  
 
 1. Wire J-Link to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag), power the board.
-2. Start OpenOCD from the root of this project:
+2. Quickly start OpenOCD from the root of this project:
    ```
    openocd -f interface/jlink.cfg -c "transport select jtag" -f IPQ4029.cfg
    ```
 
 ### Upload OpenWrt via TFTP
 
-3. In another terminal: `telnet localhost 4444`, then run
+3. Quickly, in another terminal: `telnet localhost 4444`, then run
    `script hijack-uboot.tcl`.  
    It drops our custom U-Boot into RAM instead of the stock one (see
    "What the hijack script actually does" above for the details).  

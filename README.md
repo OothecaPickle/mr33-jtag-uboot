@@ -23,12 +23,15 @@ Its `tftpsrv` command then lets a PC upload an OpenWrt initramfs image.
 
 - A J-Link or other OpenOCD-compatible debug probe,
   e.g. a cheaper CMSIS-DAP or FTDI-based adapter.  
-  The reset/power-up delays in `hijack-uboot.tcl` were tuned for a J-Link;
-  a different probe may need shorter or longer wait times to get a reliable hijack.
+  The delays in `hijack-uboot.tcl` may need to be adjusted depending on your debugger;
+  a different probe may need shorter or longer wait times to get a reliable hijack.  
+  Additionally, the `adapter speed` in `IPQ4029.cfg` may require adjustment
+  (probably upwards), depending on your probe.
 - Wires to the MR33's debug connector pads, or a Tag-Connect TC2050-IDC cable with
   a TC2050-ARM2010 adapter ([pinout](https://www.tag-connect.com/wp-content/uploads/bsk-pdf-manager/2021/02/TC2050-ARM2010-2021.pdf))
-  for a solderless connection. The adapter itself can be swapped for
-  plain DuPont jumper wires if you don't have one.
+  for a solderless connection. The ARM2010 adapter itself can be swapped for
+  plain DuPont jumper wires if you don't have one.  
+  Be mindful of wire length & signal integrity when wiring to the MR33.
 
 > **WARNING - do not type on the serial console.**
 > The RAM-loaded U-Boot is booby-trapped: any keypress on the UART
@@ -44,19 +47,14 @@ Its `tftpsrv` command then lets a PC upload an OpenWrt initramfs image.
 > not 100% polished/reliable yet. Expect it to succeed roughly 1-2 out
 > of 3 attempts. If the hijack or TFTP boot doesn't take,
 > power-cycle the board and retry from step 1.  
-> <sub>(hijack works very reliably for me since [change to reset method](https://github.com/OothecaPickle/mr33-jtag-uboot/commit/933bb6dc0f01a15386047311640b4b2c2b45d4ea))</sub>
+> <sub>hijack now seems to work reliably</sub>
 
 ## What the hijack script actually does
 
 In plain terms: once OpenOCD is attached over JTAG/SWD, we tell it to stop
 auto-polling the chip so we're fully in control.
 
-We power up the debug port on cpu0 and re-probe it, then reset
-and wait a bit for the SoC to come back up from its very
-first boot stage.
-
-We power up the debug port again (reset tends to knock it back down)
-and probe once more.
+We then power up the debug port on cpu0 and re-probe it.
 
 At this point cpu0 is running the factory U-Boot but hasn't booted
 Linux yet, so we halt it right there, shove our own
@@ -99,7 +97,7 @@ Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VC
 
 3. In another terminal: `telnet localhost 4444`, then run
    `script hijack-uboot.tcl`.  
-   It resets the chip and drops our custom U-Boot into RAM instead of the stock one (see
+   It drops our custom U-Boot into RAM instead of the stock one (see
    "What the hijack script actually does" above for the details).  
    **NOTE**: This may take a few tries.
 4. The RAM-loaded U-Boot starts its TFTP server automatically (no
@@ -228,7 +226,6 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
   [nanoDAP](https://github.com/wuxx/nanoDAP) (with clone and real STM32, in HID and bulk modes)  
   [Microchip MPLAB Snap](https://www.mouser.com/en/ProductDetail/579-PG164100) (firmware switched using pycmsisdapswitcher)  
   [Altera USB Blaster clone (CH552G-based)](https://www.aliexpress.us/item/3256802066434183.html)
-- Be mindful of wire length & signal integrity in physical connection to MR33.
 - Tag-Connect TC2050-ARM2010 adapter did not work with my J-Link (clone); I used jumper wires to connect from TC2050-IDC
 
 ## References / attribution

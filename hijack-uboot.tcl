@@ -1,6 +1,6 @@
 # Load a custom U-Boot into RAM over JTAG/SWD on the Meraki MR33 (IPQ4029).
 
-# Stop OpenOCD's background polling so we can drive reset/DAP state by hand
+# Stop OpenOCD's background polling so we can drive DAP state by hand
 # without it fighting us mid-sequence.
 poll off
 
@@ -23,24 +23,9 @@ if { [using_jtag] } {
 sleep 50
 
 # Probe cpu0 again now that the DAP is powered, to refresh OpenOCD's view of it.
+# The extra sleep lets early boot code run its course before we interrupt it.
 IPQ4029.cpu0 arp_examine
-
-# Initialize core debug (reset)
-cortex_a dbginit
-sleep 500
-
-# Re-power the DAP and re-examine cpu0 after the reset, since the reset can
-# drop debug power again. The extra sleep lets early boot code run its course
-# before we interrupt it.
-if { [using_jtag] } {
-   IPQ4029.dap dpreg 0x4 0x54000032
-} elseif { [using_swd] } {
-   IPQ4029.dap dpreg 0x0 0x1e
-   IPQ4029.dap dpreg 0x4 0x50000000
-}
-sleep 50
-IPQ4029.cpu0 arp_examine
-sleep 1000
+sleep 1500
 
 # At this point cpu0 is running the factory U-Boot (it has not yet loaded/
 # booted Linux). Halt it right there, load our own U-Boot image into RAM,

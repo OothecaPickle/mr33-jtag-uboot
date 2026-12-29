@@ -16,14 +16,14 @@ if { [using_jtag] } {
    # ORUNERRCLR WDERRCLR STKERRCLR STKCMPCLR
    # https://support.arm.com/documentation/ihi0031/a/Debug-Port-Registers/Debug-Port--DP--register-descriptions/The-AP-Abort-Register--ABORT?lang=en
    IPQ4029.dap dpreg 0x0 0x1e
-   # CSYSPWRUPREQ CDBGPWRUPREQ
+   # CSYSPWRUPREQ CDBGPWRUPREQ CDBGRSTREQ
    # https://support.arm.com/documentation/ihi0031/a/Debug-Port-Registers/Debug-Port--DP--register-descriptions/The-Control-Status-Register--CTRL-STAT?lang=en
-   IPQ4029.dap dpreg 0x4 0x50000000
+   IPQ4029.dap dpreg 0x4 0x54000000
 }
 sleep 50
 
 # Probe cpu0 again now that the DAP is powered, to refresh OpenOCD's view of it.
-# The extra sleep lets early boot code run its course before we interrupt it.
+# The sleep lets early boot code run its course before we interrupt it.
 IPQ4029.cpu0 arp_examine
 sleep 1500
 

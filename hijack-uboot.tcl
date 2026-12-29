@@ -32,8 +32,14 @@ sleep 1500
 # point the program counter at its entry address, and let the core run from
 # there instead - replacing the factory U-Boot before it gets to Linux.
 halt
+
 load_image u-boot.bin 0x86000000 bin
 reg pc 0x86000000
+
+# halmartin's "U-Boot 2017.07-DEVEL (Jun 13 2025 - 19:01:58 +0000)" (0x87300000 entry address)
+#load_image u-boot.devel.bin 0x87300000 bin
+#reg pc 0x87300000
+
 resume
 
 # Notes / things that were tried but are not currently needed:

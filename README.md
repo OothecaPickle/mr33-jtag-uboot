@@ -235,6 +235,7 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - Related tool:
   [sebastiaanv3/ubootwrite](https://github.com/sebastiaanv3/ubootwrite)
 - [Qualcomm OpenOCD fork](https://git.codelinaro.org/clo/la/openocd-org/openocd/-/tree/qcom_changes?ref_type=heads)
+- [IPQ4019 datasheet](https://github.com/Deoptim/atheros/blob/master/IPQ4019-datasheet.pdf)
 - Permanent (NAND) U-Boot flashing procedure, NAND layout, and the
   `mtd-rw i_want_a_brick=1` step:
   [halmartin/meraki-openwrt-docs](https://github.com/halmartin/meraki-openwrt-docs)

@@ -24,6 +24,7 @@ sleep 50
 
 # Probe cpu0 again now that the DAP is powered, to refresh OpenOCD's view of it.
 # The sleep lets early boot code run its course before we interrupt it.
+# (Meant to ensure the Meraki is in U-Boot, not PBL or SBL1, when cpu0 is halted)
 IPQ4029.cpu0 arp_examine
 sleep 1500
 

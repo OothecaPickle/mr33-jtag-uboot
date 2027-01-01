@@ -67,48 +67,47 @@ instead of Meraki's - no flash was touched, nothing was reprogrammed,
 it's all living in RAM. That's also why a plain power cycle undoes
 everything.
 
-## Procedure (choose SWD or JTAG)
+## Procedure
 
-### SWD (example w/CMSIS-DAP Probe)
+### Part I - Load modified U-Boot into RAM (choose SWD or JTAG)
 
-Connections only need to be made to two pins on the debug connector: SWDIO, SWCLK  
-Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)  
-WeAct Mini Debugger DAPLink has no VTref pin, do not connect VCC  
+#### SWD (recommended, example w/CMSIS-DAP Probe)
 
-1. Wire DAPLink to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag) (SWDIO to TMS, SWCLK to TCK), power the board.
-2. Quickly start OpenOCD from the root of this project:
+- Connections only need to be made to two pins on the debug connector: SWDIO, SWCLK
+- Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)
+- **Do not** connect MR33 VCC to your probe unless it has a VTref (target reference voltage) pin
+- Microchip MPLAB Snap, for example, does have a VTref pin (VTG), so connect MR33 VCC -> Snap VTG
+- WeAct Mini Debugger DAPLink, on the other hand, does not have a VTref pin (logic levels are 3.3V), so do not connect VCC
+
+1. Wire CMSIS-DAP probe to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag) (SWDIO to TMS, SWCLK to TCK), power the board.
+2. Expeditiously start OpenOCD from the root of this project:
    ```
-   openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f IPQ4029.cfg
+   openocd -f interface/cmsis-dap.cfg -c "transport select swd" -f IPQ4029.cfg -c "init; script hijack-uboot.tcl; shutdown"
    ```
 
-### JTAG (example w/J-Link)
+#### JTAG (example w/J-Link)
 
-Connections need to be made to four pins on the debug connector: TDI, TDO, TMS, TCK  
-Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)  
-~~Connect VCC to J-Link VTref~~ VTref (pin 1) is actually VCC on my J-Link clone;  in this case, do not connect  
+- Connections need to be made to four pins on the debug connector: TDI, TDO, TMS, TCK
+- Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)
+- ~~Connect VCC to J-Link VTref~~ VTref (pin 1) is actually VCC on my J-Link clone;  in this case, do not connect
 
 1. Wire J-Link to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag), power the board.
-2. Quickly start OpenOCD from the root of this project:
+2. Expeditiously start OpenOCD from the root of this project:
    ```
-   openocd -f interface/jlink.cfg -c "transport select jtag" -f IPQ4029.cfg
+   openocd -f interface/jlink.cfg -c "transport select jtag" -f IPQ4029.cfg -c "init; script hijack-uboot.tcl; shutdown"
    ```
 
-### Upload OpenWrt via TFTP
+### Part II - Upload OpenWrt via TFTP
 
-3. Quickly, in another terminal: `telnet localhost 4444`, then run
-   `script hijack-uboot.tcl`.  
-   It drops our custom U-Boot into RAM instead of the stock one (see
-   "What the hijack script actually does" above for the details).  
-   **NOTE**: This may take a few tries.
-4. The RAM-loaded U-Boot starts its TFTP server automatically (no
+3. The RAM-loaded U-Boot starts its TFTP server automatically (no
    serial console or typing needed - and typing is dangerous).
-5. On the PC (192.168.1.10):
+4. On the PC (192.168.1.10):
    ```
    echo -e "binary\nput openwrt-25.12.6-ipq40xx-generic-meraki_mr33-initramfs-uImage.itb" | tftp 192.168.1.1
    ```
    (Windows: use `tftp -i 192.168.1.1 PUT <file>` or the Linux/WSL
    command above.)
-6. U-Boot boots the uploaded image automatically. Once initramfs
+5. U-Boot boots the uploaded image automatically. Once initramfs
    OpenWrt runs, do `sysupgrade` from it to make it permanent.
 
 ## Flashing U-Boot permanently from running OpenWrt (risky, optional)
@@ -220,14 +219,16 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - [Purchase Tag-Connect TC2050-ARM2010 from DigiKey](https://www.digikey.com/en/products/detail/tag-connect-llc/TC2050-ARM2010/3528170)
 - [Purchase TC2050-IDC & TC2050-ARM2010 from AliExpress](https://www.aliexpress.com/item/3256813162399602.html)
 - Tag-Connect TC2050-ARM2010 adapter did not work with my J-Link (clone); I used jumper wires to connect from TC2050-IDC.
-- Loading an image to RAM via JTAG worked properly for me with a J-Link (clone).  
-  JTAG also works reliably with an [FT232H](https://www.aliexpress.com/item/2251832637633594.html) (switch I2C to off on this particular board).  
-  JTAG works unreliably with [CH347T](https://www.aliexpress.us/item/3256812771099841.html) (v5.44).  
-  CMSIS-DAP probes (nanoDAP, MPLAB Snap, WeAct Mini Debugger), J-Link, CH347T, and FT232H work using SWD.  
-  I do not recommend using the nanoDAP for SWD as I experienced random USB disconnects.  
-  Probes attempted with JTAG (did not work in my testing, `DAP transaction stalled (WAIT)` 
-  while attempting to load U-Boot into RAM):  
-  [nanoDAP](https://github.com/wuxx/nanoDAP) (with clone and real STM32, in HID and bulk modes)  
+
+#### Notes on debug adapters
+- Loading an image to RAM via JTAG worked properly for me with a J-Link (clone).
+- JTAG also works reliably with an [FT232H](https://www.aliexpress.com/item/2251832637633594.html) (switch I2C to off on this particular board).
+- JTAG works unreliably with [CH347T](https://www.aliexpress.us/item/3256812771099841.html) (v5.44).
+- CMSIS-DAP probes (e.g. nanoDAP, MPLAB Snap, WeAct Mini Debugger), J-Link, CH347T, and FT232H work using SWD.
+- I do not recommend using the nanoDAP as I experienced random USB disconnects.
+- Probes attempted with JTAG (did not work in my testing, `DAP transaction stalled (WAIT)` 
+ while attempting to load U-Boot into RAM):  
+  [nanoDAP](https://github.com/wuxx/nanoDAP) (with clone and real STM32, with HID and bulk mode firmwares)  
   [Microchip MPLAB Snap](https://www.mouser.com/en/ProductDetail/579-PG164100) (firmware switched using pycmsisdapswitcher)  
   [Altera USB Blaster clone (CH552G-based)](https://www.aliexpress.us/item/3256802066434183.html)
 

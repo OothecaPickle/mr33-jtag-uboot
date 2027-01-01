@@ -207,7 +207,7 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - `ft232h.cfg` - FT232H interface config
 - `dapinfo.txt` - Access Port info, ABP-AP/MEM-AP ROM table
 - `u-boot.bin` - the RAM-loaded U-Boot
-- `u-boot.devel.bin` - halmartin's MR33 U-Boot build (`U-Boot 2017.07-DEVEL (Jun 13 2025 - 19:01:58 +0000)`)
+- `u-boot.devel.elf` - halmartin MR33 U-Boot build (`U-Boot 2017.07-DEVEL (Jun 13 2025 - 19:01:58 +0000)`)
 
 ## Notes
 
@@ -246,7 +246,4 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - `u-boot.bin` originates from the Google Drive share
   [1jJa8LzYnY830v3nBZdOgAk0YQK6OdbSS](https://drive.google.com/drive/folders/1jJa8LzYnY830v3nBZdOgAk0YQK6OdbSS)
   and can be extracted from `mr33-uboot.bin` with `7zip`, or via `tail -c+65 < mr33-uboot.bin | gunzip > u-boot.bin`
-- `u-boot.devel.bin` originates from [halmartin's meraki-openwrt-docs](https://github.com/halmartin/meraki-openwrt-docs/tree/main/mr33) and can be extracted from `u-boot.elf` or `u-boot.itb` via  
-  `objcopy -O binary --only-section=.data u-boot.elf u-boot.devel.bin`  
-  or  
-  `dumpimage -T flat_dt -p 0 -o u-boot.itb.gz u-boot.itb && gzip -cd u-boot.itb.gz > u-boot.devel.bin && rm u-boot.itb.gz`
+- `u-boot.devel.elf` originates from [halmartin's meraki-openwrt-docs](https://github.com/halmartin/meraki-openwrt-docs/tree/main/mr33) (`u-boot.elf`)

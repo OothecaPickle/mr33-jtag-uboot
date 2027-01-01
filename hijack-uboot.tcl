@@ -24,7 +24,7 @@ sleep 50
 
 # Probe cpu0 again now that the DAP is powered, to refresh OpenOCD's view of it.
 # The sleep lets early boot code run its course before we interrupt it.
-# (Meant to ensure the Meraki is in U-Boot, not PBL or SBL1, when cpu0 is halted)
+# (meant to ensure the Meraki is in U-Boot, not PBL or SBL1, when cpu0 is halted)
 IPQ4029.cpu0 arp_examine
 sleep 1500
 
@@ -37,8 +37,8 @@ halt
 load_image u-boot.bin 0x86000000 bin
 reg pc 0x86000000
 
-# halmartin's "U-Boot 2017.07-DEVEL (Jun 13 2025 - 19:01:58 +0000)" (0x87300000 entry address)
-#load_image u-boot.devel.bin 0x87300000 bin
+# halmartin "U-Boot 2017.07-DEVEL (Jun 13 2025 - 19:01:58 +0000)" (0x87300000 entry address)
+#load_image u-boot.devel.elf 0x0 elf
 #reg pc 0x87300000
 
 resume

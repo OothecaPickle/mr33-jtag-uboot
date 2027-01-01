@@ -89,7 +89,7 @@ everything.
 
 - Connections need to be made to four pins on the debug connector: TDI, TDO, TMS, TCK
 - Presoldered [UART header](https://openwrt.org/toh/meraki/mr33#serial) exposes VCC and GND pins (connect GND)
-- ~~Connect VCC to J-Link VTref~~ VTref (pin 1) is actually VCC on my J-Link clone;  in this case, do not connect
+- ~~Connect VCC to J-Link VTref~~ VTref (pin 1) is actually VCC on my J-Link clone; in this case, do not connect
 
 1. Wire J-Link to [MR33 debug connector](https://openwrt.org/toh/meraki/mr33#jtag), power the board.
 2. Expeditiously start OpenOCD from the root of this project:

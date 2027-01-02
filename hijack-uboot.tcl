@@ -33,12 +33,33 @@ sleep 1500
 # point the program counter at its entry address, and let the core run from
 # there instead - replacing the factory U-Boot before it gets to Linux.
 halt
-
 load_image u-boot.bin 0x86000000 bin
 reg pc 0x86000000
 
 # halmartin "U-Boot 2017.07-DEVEL (Jun 13 2025 - 19:01:58 +0000)" (0x87300000 entry address)
 #load_image u-boot.devel.elf 0x0 elf
+#reg pc 0x87300000
+
+# Meraki "U-Boot 2012.07-g97ab7f1 [local,local] (Oct 06 2016 - 13:07:25)" (0x87300000 entry address)
+#load_image u-boot.meraki.2012.elf 0x0 elf
+#reg pc 0x87300000
+#
+# DOES NOT WORK
+# 
+# [...]
+#    Uncompressing Kernel Image ... data abort
+# pc : [<8f1aa27c>]	   lr : [<8f136cdc>]
+# sp : 8f0e991c  ip : 0000000a	 fp : 840000e4
+# r10: 00000001  r9 : 00800000	 r8 : 8f0e9f68
+# r7 : 80208000  r6 : 8f0e99ac	 r5 : fffffff1  r4 : 8f0e9934
+# r3 : 8f1d5ea8  r2 : 00002530	 r1 : 00000001  r0 : a00000d3
+# Flags: NzCv  IRQs off  FIQs off  Mode SVC_32
+# Resetting CPU ...
+#
+# resetting ...
+
+# Meraki "U-Boot 2017.07-RELEASE-g78ed34f31579 (Sep 29 2017 - 07:43:44 -0700)" (0x87300000 entry address)
+#load_image u-boot.meraki.2017.elf 0x0 elf
 #reg pc 0x87300000
 
 resume

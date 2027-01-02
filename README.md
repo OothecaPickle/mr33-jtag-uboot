@@ -201,13 +201,19 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 
 ## Files
 
+### Main
 - `IPQ4029.cfg` - current target config (all 4 cores, SMP line commented out).
 - `hijack-uboot.tcl` - the working command sequence (DAP power-up + load + run).
-- `scan.cfg` - JTAG chain scan, SWD DPIDR
-- `ft232h.cfg` - FT232H interface config
-- `dapinfo.txt` - Access Port info, ABP-AP/MEM-AP ROM table
 - `u-boot.bin` - the RAM-loaded U-Boot
-- `u-boot.devel.elf` - halmartin MR33 U-Boot build (`U-Boot 2017.07-DEVEL (Jun 13 2025 - 19:01:58 +0000)`)
+
+### Other stuff
+- `scan.cfg` - JTAG chain scan, SWD DPIDR
+- `ft232h.cfg` - FT232H adapter config
+- `dapinfo.txt` - Access Port info, ABP-AP/MEM-AP ROM table
+- `u-boot.devel.elf` - halmartin MR33 U-Boot build `U-Boot 2017.07-DEVEL (Jun 13 2025 - 19:01:58 +0000)`
+- `u-boot.meraki.2012.elf` - old Meraki MR33 U-Boot build `U-Boot 2012.07-g97ab7f1 [local,local] (Oct 06 2016 - 13:07:25)`
+- `u-boot.meraki.2017.elf` - new Meraki MR33 U-Boot build `U-Boot 2017.07-RELEASE-g78ed34f31579 (Sep 29 2017 - 07:43:44 -0700)`
+  (blows secure boot fuses on UART input)
 
 ## Notes
 
@@ -228,7 +234,7 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - I do not recommend using the nanoDAP as I experienced random USB disconnects.
 - Probes attempted with JTAG (did not work in my testing, `DAP transaction stalled (WAIT)` 
  while attempting to load U-Boot into RAM):  
-  [nanoDAP](https://github.com/wuxx/nanoDAP) (with clone and real STM32, with HID and bulk mode firmwares)  
+  [nanoDAP](https://github.com/wuxx/nanoDAP) (with clone and real STM32, and HID and bulk mode firmwares)  
   [Microchip MPLAB Snap](https://www.mouser.com/en/ProductDetail/579-PG164100) (firmware switched using pycmsisdapswitcher)  
   [Altera USB Blaster clone (CH552G-based)](https://www.aliexpress.us/item/3256802066434183.html)
 
@@ -239,6 +245,8 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - [Qualcomm OpenOCD fork](https://git.codelinaro.org/clo/la/openocd-org/openocd/-/tree/qcom_changes?ref_type=heads)
 - [IPQ4019 datasheet](https://github.com/Deoptim/atheros/blob/master/IPQ4019-datasheet.pdf)
 - [tc-monkeytropolis/qcom_nand_extract](https://github.com/tc-monkeytropolis/qcom_nand_extract)
+- [insect-secure](https://github.com/halmartin/meraki-openwrt-docs/tree/main/insect-secure) - recover from blown secure boot fuses (requires NAND removal and external programming)
+- [Meraki U-Boot sources](https://github.com/riptidewave93/meraki-uboot)
 - Permanent (NAND) U-Boot flashing procedure, NAND layout, and the
   `mtd-rw i_want_a_brick=1` step:
   [halmartin/meraki-openwrt-docs](https://github.com/halmartin/meraki-openwrt-docs)
@@ -246,4 +254,4 @@ Recommended (safer) sequence, from a shell on the running OpenWrt:
 - `u-boot.bin` originates from the Google Drive share
   [1jJa8LzYnY830v3nBZdOgAk0YQK6OdbSS](https://drive.google.com/drive/folders/1jJa8LzYnY830v3nBZdOgAk0YQK6OdbSS)
   and can be extracted from `mr33-uboot.bin` with `7zip`, or via `tail -c+65 < mr33-uboot.bin | gunzip > u-boot.bin`
-- `u-boot.devel.elf` originates from [halmartin's meraki-openwrt-docs](https://github.com/halmartin/meraki-openwrt-docs/tree/main/mr33) (`u-boot.elf`)
+- `u-boot.devel.elf` originates from [halmartin/meraki-openwrt-docs](https://github.com/halmartin/meraki-openwrt-docs/tree/main/mr33) (`u-boot.elf`)
